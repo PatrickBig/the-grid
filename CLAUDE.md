@@ -55,7 +55,7 @@ docker-compose -f source/docker-compose.yml -f source/docker-compose.override.ym
 ```
 The `thegrid.setup` service runs the server with the `/setup` argument to apply migrations, register the installed connectors, and seed the default admin user/group (`DEFAULT_ADMIN_PASSWORD` env var, default `TheGrid123!` in `docker-compose.yml`). It also seeds a default organization and adds the admin to it when `DEFAULT_ORGANIZATION_SLUG` is set (`docker-compose.yml` sets it to `default`, with `DEFAULT_ORGANIZATION_NAME` for the display name) — without it the seeded admin has no organization to select after login. `thegrid.setup`/`thegrid.server` both wait on Postgres's healthcheck (`depends_on: condition: service_healthy`) before starting — needed because a fresh/wiped volume takes longer to initialize than a warm one. `RunMode` (`Server`, `Agent`, `Mixed`) in `SystemOptions` controls which services a given process instance runs — see `TheGrid.Server/Program.cs` and `StartupHelpers.cs`.
 
-CI (`.github/workflows/sonar-scan.yml`) builds and tests the whole solution and uploads coverage/SonarCloud analysis on pushes to `main` and PRs touching `source/**`.
+CI (`.github/workflows/ci.yml`) builds and tests every project (through `source/TheGrid.CI.slnf`, so add new projects there too) and writes a coverage summary on pushes to `main` and PRs touching `source/**`.
 
 ## Architecture
 
