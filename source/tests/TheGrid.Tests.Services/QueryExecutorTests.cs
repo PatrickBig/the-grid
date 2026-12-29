@@ -16,6 +16,7 @@ using TheGrid.Models;
 using TheGrid.Models.Configuration;
 using TheGrid.Services;
 using TheGrid.Services.Hubs;
+using TheGrid.Shared.Hubs;
 using TheGrid.Services.Security;
 using TheGrid.Tests.Services.Fixtures;
 using Xunit.Abstractions;
