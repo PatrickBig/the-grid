@@ -189,18 +189,18 @@ namespace TheGrid.Tests.Client.Shared.Visualizations
             Assert.Empty(cut.FindAll(".json-cell-tree"));
             Assert.Contains("{...}", toggle.TextContent);
 
-            // Act: click to expand.
-            toggle.Click();
+            // Act: click to expand. Find and click in one dispatch, so a grid re-render can't leave a stale handler.
+            await cut.InvokeAsync(() => cut.Find(".json-cell-toggle").Click());
 
             // Assert: the tree view is now rendered with the nested key visible.
             cut.WaitForElement(".json-cell-tree");
             Assert.Contains("nested-key", cut.Markup);
 
             // Act: click again to collapse.
-            cut.Find(".json-cell-toggle").Click();
+            await cut.InvokeAsync(() => cut.Find(".json-cell-toggle").Click());
 
             // Assert: back to collapsed.
-            Assert.Empty(cut.FindAll(".json-cell-tree"));
+            cut.WaitForAssertion(() => Assert.Empty(cut.FindAll(".json-cell-tree")));
 
             await DisposeComponentsAsync();
         }

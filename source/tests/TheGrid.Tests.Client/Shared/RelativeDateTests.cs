@@ -33,7 +33,8 @@ namespace TheGrid.Tests.Client.Shared
         public void RelativeDateComponent_Renders_Value()
         {
             // Arrange
-            var date = DateTime.Now.AddSeconds(-30);
+            // Minutes rather than seconds, so a slow test run doesn't change the rendered text.
+            var date = DateTime.Now.AddMinutes(-30);
 
             // Act
             var cut = Render<RelativeDate>(parameters => parameters
@@ -44,7 +45,7 @@ namespace TheGrid.Tests.Client.Shared
             _outputHelper.WriteLine("Rendered markup: " + cut.Markup);
 
             // Assert
-            Assert.Equal("30 seconds ago", renderedValue);
+            Assert.Equal("30 minutes ago", renderedValue);
         }
 
         /// <summary>
