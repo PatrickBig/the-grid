@@ -14,9 +14,6 @@
         <PackageReference Include="LazyCache.AspNetCore" Version="2.4.0" />
         <PackageReference Include="MailKit" Version="5.2.1" />
         <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.16" />
-        <!-- Held on Swashbuckle 10 / OpenApi 2: SignalRSwaggerGen 4.10.0 throws MissingMethodException against OpenApi 3. -->
-        <PackageReference Include="Microsoft.OpenApi" Version="2.13.1" />
-        <PackageReference Include="SignalRSwaggerGen" Version="4.10.0" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

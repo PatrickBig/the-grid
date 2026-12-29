@@ -2,14 +2,11 @@
 // Copyright (c) BiglerNet. All rights reserved.
 // </copyright>
 
-using SignalRSwaggerGen.Attributes;
-
-namespace TheGrid.Services.Hubs
+namespace TheGrid.Shared.Hubs
 {
     /// <summary>
-    /// SignalR hub to assist with query design.
+    /// Contract for the notifications the query designer hub sends to its clients.
     /// </summary>
-    [SignalRHub]
     public interface IQueryDesignerHub
     {
         /// <summary>

@@ -4,6 +4,7 @@
 
 using Hangfire;
 using Hangfire.Redis.StackExchange;
+using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.OpenApi;
@@ -19,6 +20,7 @@ using TheGrid.Models;
 using TheGrid.Models.Configuration;
 using TheGrid.Server.Security;
 using TheGrid.Services.Authorization;
+using TheGrid.Shared;
 using TheGrid.Shared.Constants;
 using TheGrid.Shared.Extensions;
 
@@ -92,6 +94,22 @@ namespace TheGrid.Server
                 .AddClaimsPrincipalFactory<ApplicationUserClaimsPrincipalFactory>()
                 .AddDefaultTokenProviders();
 
+            // Browsers can't set headers on WebSocket or server-sent event requests, so SignalR sends the token in the query string.
+            services.Configure<BearerTokenOptions>(IdentityConstants.BearerScheme, options =>
+            {
+                options.Events.OnMessageReceived = context =>
+                {
+                    var accessToken = context.Request.Query["access_token"];
+
+                    if (!string.IsNullOrEmpty(accessToken) && context.HttpContext.Request.Path.StartsWithSegments(HubPaths.QueryDesigner))
+                    {
+                        context.Token = accessToken;
+                    }
+
+                    return Task.CompletedTask;
+                };
+            });
+
             services.AddControllers(o =>
             {
             }).AddJsonOptions(options =>
@@ -107,12 +125,6 @@ namespace TheGrid.Server
             services.AddEndpointsApiExplorer();
             services.AddSwaggerGen(options =>
             {
-                // Add SignalR documentation
-                options.AddSignalRSwaggerGen(o =>
-                {
-                    o.ScanAssembly(Assembly.GetAssembly(typeof(Services.IQueryExecutor)));
-                });
-
                 var apiProjectDocumentation = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
                 options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, apiProjectDocumentation));
 

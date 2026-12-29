@@ -12,6 +12,7 @@ using TheGrid.Data;
 using TheGrid.Models;
 using TheGrid.Models.Configuration;
 using TheGrid.Services.Hubs;
+using TheGrid.Shared.Hubs;
 using TheGrid.Services.Security;
 using TheGrid.Shared.Models;
 

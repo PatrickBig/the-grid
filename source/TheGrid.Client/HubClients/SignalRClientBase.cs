@@ -3,6 +3,7 @@
 // </copyright>
 
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 using Microsoft.AspNetCore.SignalR.Client;
 
 namespace TheGrid.Client.HubClients
@@ -19,9 +20,17 @@ namespace TheGrid.Client.HubClients
         /// </summary>
         /// <param name="navigationManager">Navigation manager to get the base path of the application.</param>
         /// <param name="hubPath">Path to the hub the client will communicate with.</param>
-        protected SignalRClientBase(NavigationManager navigationManager, string hubPath) =>
+        /// <param name="accessTokenProvider">Provides the access token used to authenticate the connection.</param>
+        protected SignalRClientBase(NavigationManager navigationManager, string hubPath, IAccessTokenProvider accessTokenProvider) =>
             HubConnection = new HubConnectionBuilder()
-                .WithUrl(navigationManager.ToAbsoluteUri(hubPath))
+                .WithUrl(navigationManager.ToAbsoluteUri(hubPath), options =>
+                {
+                    options.AccessTokenProvider = async () =>
+                    {
+                        var result = await accessTokenProvider.RequestAccessToken();
+                        return result.TryGetToken(out var token) ? token.Value : null;
+                    };
+                })
                 .WithAutomaticReconnect()
                 .Build();
 
