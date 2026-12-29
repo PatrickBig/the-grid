@@ -12,6 +12,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_started
+      thegrid.setup:
+        condition: service_completed_successfully
     build:
       context: .
       dockerfile: TheGrid.Server/Dockerfile

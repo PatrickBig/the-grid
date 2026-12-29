@@ -61,8 +61,7 @@ namespace TheGrid.Tests.Connectors.Fixtures
         public async Task InitializeAsync()
         {
             // Build a container for tests
-            Container = new PostgreSqlBuilder()
-                .WithImage("postgres:16")
+            Container = new PostgreSqlBuilder("postgres:16")
                 .WithDatabase(DatabaseName)
                 .WithPassword(Password)
                 .Build();

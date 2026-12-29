@@ -7,16 +7,17 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Hangfire.AspNetCore" Version="1.8.24" />
-        <PackageReference Include="Hangfire.Core" Version="1.8.24" />
-        <PackageReference Include="Hangfire.Redis.StackExchange" Version="1.12.0" />
+        <PackageReference Include="Hangfire.AspNetCore" Version="1.8.25" />
+        <PackageReference Include="Hangfire.Core" Version="1.8.25" />
+        <PackageReference Include="Hangfire.Redis.StackExchange" Version="1.14.0" />
         <PackageReference Include="Humanizer.Core" Version="3.0.10" />
         <PackageReference Include="LazyCache.AspNetCore" Version="2.4.0" />
-        <PackageReference Include="MailKit" Version="4.17.0" />
-        <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.10" />
-        <PackageReference Include="Microsoft.OpenApi" Version="2.7.5" />
-        <PackageReference Include="SignalRSwaggerGen" Version="4.9.0" />
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.10">
+        <PackageReference Include="MailKit" Version="5.2.1" />
+        <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.16" />
+        <!-- Held on Swashbuckle 10 / OpenApi 2: SignalRSwaggerGen 4.10.0 throws MissingMethodException against OpenApi 3. -->
+        <PackageReference Include="Microsoft.OpenApi" Version="2.13.1" />
+        <PackageReference Include="SignalRSwaggerGen" Version="4.10.0" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>

@@ -13,7 +13,7 @@ namespace TheGrid.Server.Setup
 {
     /// <summary>
     /// Hosted service that runs when the application starts with the `/setup` argument supplied.
-    /// This applies any database migrations, seeds data, prepares the file system, and exits the application.
+    /// This applies any database migrations, registers the installed connectors, seeds data, prepares the file system, and exits the application.
     /// </summary>
     /// <param name="serviceProvider">Root service provider, used to create a scope for resolving scoped dependencies.</param>
     /// <param name="lifetime">Application lifetime, used to defer setup work and to stop the application once complete.</param>
@@ -51,7 +51,10 @@ namespace TheGrid.Server.Setup
                 var organizationManager = scope.ServiceProvider.GetRequiredService<IOrganizationManager>();
                 var userManager = scope.ServiceProvider.GetRequiredService<UserManager<GridUser>>();
 
+                var connectorDiscovery = scope.ServiceProvider.GetRequiredService<ConnectorDiscoveryService>();
+
                 await ApplyDatabaseMigrationsAsync(dbContext);
+                await connectorDiscovery.RefreshConnectorsAsync();
                 await SetupDefaultGroupsAsync(groupManager);
                 var adminUser = await SetupUsersAsync(groupManager, userManager);
                 await SetupDefaultOrganizationAsync(dbContext, organizationManager, groupManager, adminUser);
@@ -73,7 +76,7 @@ namespace TheGrid.Server.Setup
             await dbContext.Database.MigrateAsync();
         }
 
-        private async Task<GridUser?> SetupUsersAsync(IGroupManager groupManager, UserManager<GridUser> userManager)
+        private async Task<GridUser> SetupUsersAsync(IGroupManager groupManager, UserManager<GridUser> userManager)
         {
             logger.LogInformation("Seeding default user");
 
@@ -92,43 +95,37 @@ namespace TheGrid.Server.Setup
 
                 var result = await userManager.CreateAsync(adminUser, defaultAdminPassword);
 
-                if (result.Succeeded)
+                if (!result.Succeeded)
                 {
-                    // Add the user to the group
-                    var systemAdminGroup = await groupManager.GetSystemAdministratorGroupByNameAsync(BuiltInGroups.SystemAdministrator);
-
-                    if (systemAdminGroup == null)
-                    {
-                        throw new InvalidOperationException("System administrator group not found.");
-                    }
-
-                    await groupManager.AddUserToGroupAsync(systemAdminGroup.Id, adminUser.Id);
-
-                    logger.LogInformation("System administrator was added to the default system admin group.");
-
-                    return adminUser;
+                    // Throwing makes setup exit with a non-zero code, so whatever ran it sees the failure.
+                    throw new InvalidOperationException($"Unable to create the system administrator. {string.Join(" ", result.Errors.Select(e => e.Description))}");
                 }
 
-                logger.LogError("Unable to create System Administrator. Error = {Error}", string.Join(", ", result.Errors));
-                return null;
+                // Add the user to the group
+                var systemAdminGroup = await groupManager.GetSystemAdministratorGroupByNameAsync(BuiltInGroups.SystemAdministrator);
+
+                if (systemAdminGroup == null)
+                {
+                    throw new InvalidOperationException("System administrator group not found.");
+                }
+
+                await groupManager.AddUserToGroupAsync(systemAdminGroup.Id, adminUser.Id);
+
+                logger.LogInformation("System administrator was added to the default system admin group.");
+
+                return adminUser;
             }
 
             return user;
         }
 
-        private async Task SetupDefaultOrganizationAsync(TheGridDbContext dbContext, IOrganizationManager organizationManager, IGroupManager groupManager, GridUser? adminUser)
+        private async Task SetupDefaultOrganizationAsync(TheGridDbContext dbContext, IOrganizationManager organizationManager, IGroupManager groupManager, GridUser adminUser)
         {
             var slug = Environment.GetEnvironmentVariable("DEFAULT_ORGANIZATION_SLUG");
 
             if (string.IsNullOrWhiteSpace(slug))
             {
                 // Seeding a default organization is optional; skip it if no slug was configured.
-                return;
-            }
-
-            if (adminUser == null)
-            {
-                logger.LogWarning("Skipping default organization setup because the system administrator could not be resolved.");
                 return;
             }
 

@@ -31,8 +31,7 @@ namespace TheGrid.Tests.Connectors.Fixtures
         /// <inheritdoc/>
         public async Task InitializeAsync()
         {
-            Container = new MongoDbBuilder()
-                .WithImage("mongo:7.0")
+            Container = new MongoDbBuilder("mongo:7.0")
                 .Build();
 
             await Container.StartAsync();

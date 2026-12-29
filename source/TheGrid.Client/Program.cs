@@ -16,6 +16,8 @@ using TheGrid.Client;
 using TheGrid.Client.HubClients;
 using TheGrid.Client.Services;
 using TheGrid.Client.Utilities;
+using TheGrid.Shared.Constants;
+using TheGrid.Shared.Extensions;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
@@ -29,7 +31,8 @@ builder.Services.AddScoped<ContextMenuService>();
 builder.Services.AddBlazoredLocalStorage();
 builder.Services.AddBlazoredSessionStorage();
 
-builder.Services.AddAuthorizationCore();
+builder.Services.AddAuthorizationCore(options =>
+    options.AddPolicy(PolicyNames.SystemAdministrator, policy => policy.RequireAssertion(context => context.User.IsSystemAdministrator())));
 builder.Services.AddScoped<IAccessTokenProvider, GridTokenProvider>();
 builder.Services.AddScoped<AuthenticationStateProvider, GridAuthenticationStateProvider>();
 builder.Services.AddScoped<IUserOrganizationService, UserOrganizationService>();
