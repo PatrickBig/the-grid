@@ -9,7 +9,7 @@ RUN dotnet restore TheGrid.Server/TheGrid.Server.csproj
 RUN dotnet publish TheGrid.Server/TheGrid.Server.csproj -c Release -o out
 
 # Build runtime image
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra
 
 WORKDIR /app
 

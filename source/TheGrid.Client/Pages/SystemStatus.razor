@@ -1,4 +1,5 @@
 ﻿@page "/SystemStatus"
+@attribute [Authorize(Policy = TheGrid.Shared.Constants.PolicyNames.SystemAdministrator)]
 @using Humanizer
 
 <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End">

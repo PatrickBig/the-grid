@@ -19,6 +19,8 @@ using TheGrid.Models;
 using TheGrid.Models.Configuration;
 using TheGrid.Server.Security;
 using TheGrid.Services.Authorization;
+using TheGrid.Shared.Constants;
+using TheGrid.Shared.Extensions;
 
 namespace TheGrid.Server
 {
@@ -81,7 +83,8 @@ namespace TheGrid.Server
 
             services.AddHttpContextAccessor();
             services.AddAuthorizationBuilder()
-                .AddPolicy(OrganizationHandler.PolicyName, policy => policy.Requirements.Add(new OrganizationRequirement()));
+                .AddPolicy(OrganizationHandler.PolicyName, policy => policy.Requirements.Add(new OrganizationRequirement()))
+                .AddPolicy(PolicyNames.SystemAdministrator, policy => policy.RequireAssertion(context => context.User.IsSystemAdministrator()));
             services.AddIdentityApiEndpoints<GridUser>(o =>
             {
             })
@@ -120,6 +123,7 @@ namespace TheGrid.Server
                 {
                     Name = "Authorization",
                     Scheme = "Bearer",
+                    Type = SecuritySchemeType.ApiKey,
                     In = ParameterLocation.Header,
                     Description = "ASP.NET Identity token required. Example: \"Bearer {token}\"",
                 });

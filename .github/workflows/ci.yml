@@ -1,0 +1,45 @@
+name: CI
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'source/**'
+      - '.github/workflows/ci.yml'
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+      - name: Install dotnet-coverage
+        run: dotnet tool install --global dotnet-coverage
+      - name: Install Report Generator
+        run: dotnet tool install --global dotnet-reportgenerator-globaltool
+      # The solution filter leaves out docker-compose.dcproj, which only Visual Studio can build.
+      - name: Build
+        run: dotnet build ./source/TheGrid.CI.slnf
+      - name: Run tests
+        run: |
+          dotnet-coverage collect "dotnet test ./source/TheGrid.CI.slnf --no-build --logger trx --results-directory ./test/testresults" -f cobertura -o ./test/coverage.xml
+      - name: Publish test results
+        if: ${{ !cancelled() }}
+        uses: EnricoMi/publish-unit-test-result-action@v2
+        with:
+          files: |
+            ./test/testresults/**/*.trx
+      - name: Create code coverage report
+        run: |
+          reportgenerator -reports:test/coverage.xml -targetdir:CodeCoverage -reporttypes:'MarkdownSummaryGithub' -assemblyfilters:"-Hangfire.Core*;-Meziantou.Extensions.Logging.Xunit.dll;-coverlet*;-TheGrid.Tests.*;-TheGrid.TestHelpers.dll;"
+      - name: Write to Job Summary
+        run: cat CodeCoverage/SummaryGithub.md >> $GITHUB_STEP_SUMMARY
